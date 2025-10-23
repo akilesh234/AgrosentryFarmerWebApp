@@ -1,0 +1,16 @@
+# Ignore virtual environments
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Ignore environment files
+*.env
+
+# Ignore build and system files
+.DS_Store
+Thumbs.db
+
+# Ignore model weights or checkpoints
+*.pt
+*.pth
