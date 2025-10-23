@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ data.title }} - Smart Agro App{% endblock %}
+{% block page_title %}{{ data.title }}{% endblock %}
+{% block head_extra %}
+<style>
+    .satellite-content-wrapper { display: flex; flex-wrap: wrap; gap: 20px; }
+    .satellite-form-area { flex: 1; min-width: 300px; }
+    .satellite-image-preview-area { flex: 1; min-width: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--border-color); border-radius: 8px; padding: 15px; background-color: #f9f9f9; min-height: 300px; }
+    #satelliteImagePreview { max-width: 100%; max-height: 400px; object-fit: contain; border-radius: 4px; }
+    .no-image-text { color: #777; font-style: italic; }
+    .locality-form { margin-top: 30px; }
+</style>
+{% endblock %}
+{% block content %}
+<section class="data-section">
+    <div class="data-card info-card gradient-box">
+        <h4>Overview</h4>
+        {% if data.last_imagery_date %}<p>Last System Imagery Date: {{ data.last_imagery_date }}</p>{% endif %}
+        <p>Supported Analysis: {{ data.available_layers|join(', ') }}</p>
+    </div>
+    <div class="data-card">
+        <h4>Instructions & Status</h4>
+        <ul>{% for obs in data.key_observations %}<li>{{ obs }}</li>{% endfor %}</ul>
+        {% if data.locality_info %}<p><strong>Current Location:</strong> {{data.locality_info.locality}}, {{data.locality_info.city_address}}</p>{% endif %}
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Upload and View Satellite Imagery</h3>
+        <div class="satellite-content-wrapper">
+            <div class="satellite-form-area">
+                <form method="POST" action="{{ url_for('satellite_imaging') }}" enctype="multipart/form-data">
+                    <h4>Upload Satellite Map</h4>
+                    <div class="input-group">
+                        <label for="satellite_image_upload">Choose Image File:</label>
+                        <input type="file" id="satellite_image_upload" name="satellite_image_upload" accept="image/*">
+                    </div>
+                    <button type="submit" class="action-btn" style="margin-top: 10px;">Upload Image</button>
+                </form>
+                <form method="POST" action="{{ url_for('satellite_imaging') }}" class="locality-form">
+                    <h4>Enter Location Details</h4>
+                    <div class="input-group">
+                        <label for="locality">Locality/Area Name:</label>
+                        <input type="text" id="locality" name="locality" placeholder="e.g., North Farm Section" value="{{ data.locality_info.locality if data.locality_info else '' }}">
+                    </div>
+                    <div class="input-group">
+                        <label for="city_address">City/Address:</label>
+                        <input type="text" id="city_address" name="city_address" placeholder="e.g., Green Valley" value="{{ data.locality_info.city_address if data.locality_info else '' }}">
+                    </div>
+                    <button type="submit" class="action-btn" style="margin-top: 10px;">Save Location</button>
+                </form>
+            </div>
+            <div class="satellite-image-preview-area">
+                <h4>Image Preview</h4>
+                <img id="satelliteImagePreview" src="{{ data.uploaded_image_url if data.uploaded_image_url else '#' }}" alt="Satellite Image Preview" style="{{ 'display:block;' if data.uploaded_image_url else 'display:none;' }}">
+                <p id="noImageTextPreview" class="no-image-text" style="{{ 'display:none;' if data.uploaded_image_url else 'display:block;' }}">No image uploaded yet.</p>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Additional Image Placeholders</h3>
+        <div class="image-gallery" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div><img src="{{ url_for('static', filename='images/ndvi_map_placeholder.png') }}" alt="NDVI Map" style="max-width:150px;"><p>NDVI Output</p></div>
+            <div><img src="{{ url_for('static', filename='images/thermal_map_placeholder.png') }}" alt="Thermal Map" style="max-width:150px;"><p>Thermal Output</p></div>
+        </div>
+        <img src="{{ url_for('static', filename='images/satellite_dish_field.jpg') }}" alt="Satellite Dish" class="related-image" style="max-width:300px; margin-top:15px;">
+    </div>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const imageUploadInput = document.getElementById('satellite_image_upload');
+    const imagePreview = document.getElementById('satelliteImagePreview');
+    const noImageText = document.getElementById('noImageTextPreview');
+    if (imageUploadInput && imagePreview && noImageText) {
+        imageUploadInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    noImageText.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                const currentImageSrc = imagePreview.getAttribute('src');
+                if (!currentImageSrc || currentImageSrc === '#') {
+                     imagePreview.style.display = 'none';
+                     noImageText.style.display = 'block';
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

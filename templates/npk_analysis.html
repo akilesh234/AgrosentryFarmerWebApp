@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ data.title }} - Smart Agro App{% endblock %}
+{% block page_title %}{{ data.title }}{% endblock %}
+{% block content %}
+<section class="data-section">
+    <div class="data-card info-card gradient-box">
+        <h4>Summary</h4>
+        <p>Last Sample Date: {{ data.last_sample_date }}</p>
+        <p>Average Nitrogen (N): {{ data.average_n }} kg/ha</p>
+        <p>Average Phosphorus (P): {{ data.average_p }} kg/ha</p>
+        <p>Average Potassium (K): {{ data.average_k }} kg/ha</p>
+    </div>
+</section>
+<section class="data-section npk-level-analysis-section">
+    <div class="data-card full-width">
+        <h3>NPK Level Analysis</h3>
+        <form method="POST" action="{{ url_for('npk_analysis') }}" id="npkAnalysisForm">
+            <div class="npk-inputs">
+                <div class="input-group">
+                    <label for="current_n">Nitrogen (N) kg/ha</label>
+                    <input type="number" step="any" id="current_n" name="current_n" placeholder="Enter Nitrogen" value="{{ data.current_levels_validation.n if data.current_levels_validation.n is not none }}">
+                </div>
+                <div class="input-group">
+                    <label for="current_p">Phosphorus (P) kg/ha</label>
+                    <input type="number" step="any" id="current_p" name="current_p" placeholder="Enter Phosphorus" value="{{ data.current_levels_validation.p if data.current_levels_validation.p is not none }}">
+                </div>
+                <div class="input-group">
+                    <label for="current_k">Potassium (K) kg/ha</label>
+                    <input type="number" step="any" id="current_k" name="current_k" placeholder="Enter Potassium" value="{{ data.current_levels_validation.k if data.current_levels_validation.k is not none }}">
+                </div>
+            </div>
+            <button type="submit" name="action" value="validate_npk" class="action-btn npk-action-btn">Validate</button>
+            <div class="npk-results">
+                <h4>Current Level:</h4>
+                <p>{{ data.current_levels_validation.message }}</p>
+            </div>
+            <button type="submit" name="action" value="predict_npk" class="action-btn npk-action-btn">Predict Required NPK</button>
+            <div class="npk-results">
+                <h4>Required Level:</h4>
+                <p>
+                    {% if data.predicted_levels.n is not none %}
+                        N: {{ data.predicted_levels.n|round(2) }} kg/ha, P: {{ data.predicted_levels.p|round(2) }} kg/ha, K: {{ data.predicted_levels.k|round(2) }} kg/ha.
+                    {% else %}
+                        {{ data.predicted_levels.message }}
+                    {% endif %}
+                </p>
+            </div>
+            <div class="npk-results">
+                <h4>Bottom Line Analysis:</h4>
+                <textarea rows="3" readonly>{{ data.bottom_line_analysis }}</textarea>
+            </div>
+        </form>
+        <img src="{{ url_for('static', filename='images/npk_analysis_form_bg.jpg') }}" alt="NPK Analysis Visual" class="related-image" style="max-width:300px; margin-top:15px;">
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card recommendations-card">
+        <h4>Recommendations (General)</h4>
+        <ul>{% for rec in data.recommendations %}<li>{{ rec }}</li>{% endfor %}</ul>
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Field Data Table</h3>
+        <table>
+            <thead><tr><th>Field ID</th><th>N (kg/ha)</th><th>P (kg/ha)</th><th>K (kg/ha)</th><th>Soil Type</th></tr></thead>
+            <tbody>
+            {% for field in data.field_data %}
+                <tr><td>{{ field.field_id }}</td><td>{{ field.n }}</td><td>{{ field.p }}</td><td>{{ field.k }}</td><td>{{ field.soil_type }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <img src="{{ url_for('static', filename='images/field_soil_sample.jpg') }}" alt="Soil Sample Visual" class="related-image" style="max-width:300px; margin-top:15px;">
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>NPK Levels by Field (Chart)</h3>
+        <canvas id="npkChart"></canvas>
+        <img src="{{ url_for('static', filename='images/npk_chart_placeholder.png') }}" alt="NPK Chart Placeholder" class="placeholder-image-info">
+        <p class="placeholder-info">Detailed NPK values per field visualized here.</p>
+    </div>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctxNpk = document.getElementById('npkChart');
+    if (ctxNpk && {{ data.field_data|tojson|safe }}) {
+        const fieldData = {{ data.field_data|tojson|safe }};
+        new Chart(ctxNpk, {
+            type: 'bar',
+            data: {
+                labels: fieldData.map(f => f.field_id),
+                datasets: [
+                    { label: 'N', data: fieldData.map(f => f.n), backgroundColor: 'rgba(255, 99, 132, 0.7)' },
+                    { label: 'P', data: fieldData.map(f => f.p), backgroundColor: 'rgba(54, 162, 235, 0.7)' },
+                    { label: 'K', data: fieldData.map(f => f.k), backgroundColor: 'rgba(255, 206, 86, 0.7)' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'kg/ha' } } } }
+        });
+    }
+});
+</script>
+{% endblock %}

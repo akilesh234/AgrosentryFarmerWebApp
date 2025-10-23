@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Smart Agro App{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<section class="dashboard-welcome">
+    <div class="welcome-message">
+        <h3>{{ data.greeting }}, User!</h3>
+        <p>Here's what's happening on {{ data.farm_id }}. Last updated: {{ data.last_updated }}</p>
+    </div>
+    <div class="weather-widget gradient-box">
+        <h4><i class="{{ data.weather_overview.condition_icon }}"></i> {{ data.weather_overview.location }} Weather</h4>
+        <p>Temp: {{ data.weather_overview.temperature }}°C (Feels like {{ data.weather_overview.feels_like }}°C)</p>
+        <p>Humidity: {{ data.weather_overview.humidity }}% | Wind: {{ data.weather_overview.wind_speed }} km/h</p>
+    </div>
+</section>
+
+<section class="dashboard-stats">
+    {% for stat in data.dashboard_stats %}
+    <div class="stat-card gradient-box bouncy">
+        <div class="stat-icon"><i class="{{ stat.icon }}"></i></div>
+        <div class="stat-info">
+            <h4>{{ stat.label }}</h4>
+            <p class="stat-value">{{ stat.value }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="dashboard-section">
+    <div class="recent-activities-widget data-card">
+        <h3>Recent Activities</h3>
+        <ul>
+            {% for activity in data.recent_activities %}
+            <li><i class="{{ activity.icon }}"></i> <strong>{{ activity.time }}:</strong> {{ activity.activity }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="quick-actions-widget data-card">
+        <h3>Quick Actions</h3>
+        <button class="action-btn"><i class="fas fa-tractor"></i> Schedule Task</button>
+        <button class="action-btn"><i class="fas fa-clipboard-list"></i> View Reports</button>
+        <button class="action-btn"><i class="fas fa-camera"></i> Request Imagery</button>
+    </div>
+</section>
+
+<section class="dashboard-section">
+    <div class="data-card full-width">
+        <h3>Farm Health Overview (Placeholder Chart)</h3>
+        <canvas id="farmHealthChart"></canvas>
+        <img src="{{ url_for('static', filename='images/farm_health_overview.png') }}" alt="Farm Health Overview Chart Placeholder" class="placeholder-image-info">
+        <p class="placeholder-info">A Chart.js line or bar chart could show key farm health metrics over time.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctxFarmHealth = document.getElementById('farmHealthChart');
+    if (ctxFarmHealth) {
+        new Chart(ctxFarmHealth, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Overall Farm Health Index',
+                    data: [65, 59, 80, 81, 56, 70],
+                    borderColor: 'rgba(58, 125, 68, 1)',
+                    backgroundColor: 'rgba(58, 125, 68, 0.2)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Soil Analysis - Smart Agro App{% endblock %}
+{% block page_title %}Soil Image Analysis{% endblock %}
+
+{% block head_extra %}
+<style>
+    .soil-content-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    .soil-form-area, .soil-image-preview-area {
+        flex: 1;
+        min-width: 300px;
+        padding: 15px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+    }
+    .soil-image-preview-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 2px dashed var(--border-color);
+        background-color: #f9f9f9;
+        min-height: 250px;
+    }
+    #soilImagePreview {
+        max-width: 100%;
+        max-height: 200px; /* Adjusted for a more compact preview */
+        object-fit: contain;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+    .no-image-text { color: #777; font-style: italic; }
+    .analysis-results-area {
+        margin-top: 10px; /* Reduced margin from data-card parent */
+        padding: 20px;
+        background-color: #f8f9fa; /* Slightly different from form area if needed */
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+    }
+    .analysis-results-area h3, .analysis-results-area h4 {
+        color: var(--dark-green);
+        margin-bottom: 10px;
+    }
+    .analysis-results-area h3 small { font-size: 0.7em; color: #555; }
+    .analysis-results-area ul {
+        list-style: disc;
+        padding-left: 20px;
+        margin-bottom: 15px;
+    }
+    .analysis-results-area ul li {
+        margin-bottom: 6px;
+        font-size: 0.95em;
+    }
+    .analysis-results-area p {
+        margin-bottom: 10px;
+        font-size: 0.95em;
+    }
+    .disclaimer {
+        font-size: 0.9em;
+        color: #555;
+        margin-bottom: 15px;
+        padding: 10px;
+        background-color: #fff3cd;
+        border-left: 4px solid #ffeeba;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="data-section">
+    <div class="data-card full-width"> {# This data-card wraps the entire content #}
+        <h3>Upload Soil Image for Analysis</h3>
+        <p class="disclaimer"><strong>Note:</strong> This is a demonstration feature. Soil analysis from a standard image is complex; results shown are for illustrative purposes only (mocked data).</p>
+
+        <div class="soil-content-wrapper">
+            <div class="soil-form-area">
+                <h4>Upload Image</h4>
+                <form method="POST" action="{{ url_for('soil_analysis') }}" enctype="multipart/form-data" id="soilUploadForm">
+                    <div class="input-group">
+                        <label for="soil_image_upload">Choose Soil Image File:</label>
+                        <input type="file" id="soil_image_upload" name="soil_image_upload" accept="image/*" class="form-control-file" required>
+                    </div>
+                    <button type="submit" class="action-btn" style="margin-top: 10px;">Analyze Soil Image</button>
+                </form>
+            </div>
+
+            <div class="soil-image-preview-area">
+                <h4>Image Preview</h4>
+                <img id="soilImagePreview" src="{{ analysis_data.image_url if analysis_data and analysis_data.image_url else '#' }}" alt="Soil Image Preview" style="{{ 'display:block;' if analysis_data and analysis_data.image_url else 'display:none;' }}">
+                <p id="noSoilImageTextPreview" class="no-image-text" style="{{ 'display:none;' if analysis_data and analysis_data.image_url else 'display:block;' }}">No image selected for analysis.</p>
+            </div>
+        </div>
+
+        {% if analysis_data and analysis_data.message %}
+        <div class="analysis-results-area"> {# Removed data-card class to avoid double shadow/padding if parent is already data-card #}
+            <h3>Analysis Results <small>(Mock Data)</small></h3>
+            {% if analysis_data.analysis_timestamp %}
+                <p><em>Analysis Time: {{ analysis_data.analysis_timestamp }}</em></p>
+            {% endif %}
+            <p><strong>Status: {{ analysis_data.message }}</strong></p>
+
+            {% if analysis_data.properties and analysis_data.properties.soil_type != "N/A" %}
+            <h4>Soil Properties:</h4>
+            <ul>
+                <li>Moisture Content: {{ analysis_data.properties.moisture_content }}</li>
+                <li>pH Level: {{ analysis_data.properties.ph_level }}</li>
+                <li>Dominant Soil Type: {{ analysis_data.properties.soil_type }}</li>
+                <li>Organic Matter: {{ analysis_data.properties.organic_matter }}</li>
+                <li>Nitrogen (N) Level: {{ analysis_data.properties.nitrogen_level }}</li>
+                <li>Phosphorus (P) Level: {{ analysis_data.properties.phosphorus_level }}</li>
+                <li>Potassium (K) Level: {{ analysis_data.properties.potassium_level }}</li>
+            </ul>
+
+            <h4>Recommendations:</h4>
+            <ul>
+                {% for rec in analysis_data.recommendations %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+            {% elif analysis_data.message == "No image analyzed yet." or (analysis_data.image_url and analysis_data.properties.soil_type == "N/A") %}
+                 <p>Please upload a soil image to see the mock analysis.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const soilImageUploadInput = document.getElementById('soil_image_upload');
+    const soilImagePreview = document.getElementById('soilImagePreview');
+    const noSoilImageText = document.getElementById('noSoilImageTextPreview');
+
+    if (soilImageUploadInput && soilImagePreview && noSoilImageText) {
+        soilImageUploadInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    soilImagePreview.src = e.target.result;
+                    soilImagePreview.style.display = 'block';
+                    noSoilImageText.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                // Only reset if no backend-provided image URL exists for the current view
+                const currentImageSrc = soilImagePreview.getAttribute('src');
+                if (!currentImageSrc || currentImageSrc === '#') {
+                    soilImagePreview.src = '#';
+                    soilImagePreview.style.display = 'none';
+                    noSoilImageText.style.display = 'block';
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

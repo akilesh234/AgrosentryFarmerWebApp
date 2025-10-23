@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Agro App{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
+                <h1>AgroSentry</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="{{ 'active' if active_page == 'dashboard' }}"><a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li class="{{ 'active' if active_page == 'crop_management' }}"><a href="{{ url_for('crop_management') }}"><i class="fas fa-seedling"></i> Crop Management</a></li>
+                    <li class="{{ 'active' if active_page == 'farm_analytics' }}"><a href="{{ url_for('farm_analytics') }}"><i class="fas fa-chart-line"></i> Farm Analytics</a></li>
+                    <li class="{{ 'active' if active_page == 'market_insights' }}"><a href="{{ url_for('market_insights') }}"><i class="fas fa-store"></i> Market Insights</a></li>
+                    <li class="{{ 'active' if active_page == 'satellite_imaging' }}"><a href="{{ url_for('satellite_imaging') }}"><i class="fas fa-satellite"></i> Satellite Imaging</a></li>
+                    <li class="{{ 'active' if active_page == 'npk_analysis' }}"><a href="{{ url_for('npk_analysis') }}"><i class="fas fa-flask"></i> NPK Analysis</a></li>
+                    <li class="{{ 'active' if active_page == 'soil_analysis' }}"><a href="{{ url_for('soil_analysis') }}"><i class="fas fa-image"></i> Soil Analysis</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+        <main class="main-content">
+            <header class="main-header">
+                <i class="fas fa-bars menu-toggle-btn" style="display: none;"></i> <h2>{% block page_title %}{% endblock %}</h2>
+                <div class="header-actions">
+                    <p>{{ mock_farm_data.greeting if mock_farm_data and mock_farm_data.greeting else "Welcome" }}, User!</p> {# Use a globally accessible greeting or pass it to all templates #}
+                    <i class="fas fa-bell notification-icon"></i>
+                    <img src="{{ url_for('static', filename='images/user_profile.png') }}" alt="User" class="user-profile-icon">
+                </div>
+            </header>
+            <div class="content-area">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <button class="chatbot-toggler">
+        <i class="fas fa-comments"></i>
+    </button>
+    <div class="chatbot-window">
+        <div class="chatbot-header">
+            <h5>AgroBot</h5>
+            <button class="close-chatbot">&times;</button>
+        </div>
+        <div class="chatbot-body">
+            </div>
+        <div class="chatbot-input">
+            <input type="text" placeholder="Type your message...">
+            <button><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts_extra %}{% endblock %}
+</body>
+</html>

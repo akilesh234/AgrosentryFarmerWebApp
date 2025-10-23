@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ data.title }} - Smart Agro App{% endblock %}
+{% block page_title %}{{ data.title }}{% endblock %}
+{% block content %}
+<section class="data-section" style="display:flex; gap:20px; flex-wrap:wrap;">
+    <div class="data-card gradient-box bouncy" style="flex:1;">
+        <h4>Yield History (Tomato)</h4>
+        <ul>{% for item in data.yield_history %}<li>{{ item.year }}: {{ item.yield_kg_ha }} kg/ha</li>{% endfor %}</ul>
+    </div>
+    <div class="data-card gradient-box bouncy" style="flex:1;">
+        <h4>Resource Utilization (YTD)</h4>
+        <p>Water: {{ data.resource_utilization.water_usage_ytd }}</p>
+        <p>Fertilizer: {{ data.resource_utilization.fertilizer_usage_ytd }}</p>
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Yield Trend (Chart)</h3>
+        <canvas id="yieldTrendChart"></canvas>
+        <img src="{{ url_for('static', filename='images/yield_trend_placeholder.png') }}" alt="Yield Trend Chart Placeholder" class="placeholder-image-info">
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Cost vs. Revenue (Placeholder Chart)</h3>
+        <canvas id="costRevenueChart"></canvas>
+        <img src="{{ url_for('static', filename='images/cost_revenue_placeholder.png') }}" alt="Cost vs Revenue Placeholder" class="placeholder-image-info">
+        <img src="{{ url_for('static', filename='images/farm_analytics_bg.jpg') }}" alt="Farm Analytics Visual" class="related-image" style="max-width:350px; margin-top:15px;">
+    </div>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctxYield = document.getElementById('yieldTrendChart');
+    if (ctxYield && {{ data.yield_history|tojson|safe }}) {
+        const d = {{ data.yield_history|tojson|safe }};
+        new Chart(ctxYield, {
+            type: 'line', data: { labels: d.map(i => i.year), datasets: [{ label: 'Tomato Yield (kg/ha)', data: d.map(i => i.yield_kg_ha), borderColor: 'rgba(58,125,68,1)', tension:0.1, fill:true }] },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+    const ctxCR = document.getElementById('costRevenueChart');
+    if (ctxCR) {
+        new Chart(ctxCR, {
+            type: 'bar', data: { labels: ['2022', '2023', '2024'], datasets: [{ label: 'Cost', data: [150,160,155], backgroundColor: 'rgba(255,99,132,0.7)'},{ label: 'Revenue', data: [250,280,270], backgroundColor: 'rgba(75,192,192,0.7)'}] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: {display:true, text:'Amount (x1000 Units)'} } } }
+        });
+    }
+});
+</script>
+{% endblock %}

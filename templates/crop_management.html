@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ data.title }} - Smart Agro App{% endblock %}
+{% block page_title %}{{ data.title }}{% endblock %}
+{% block content %}
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Current Crops Overview</h3>
+        <div class="crop-cards-container">
+        {% for crop in data.crops %}
+            <div class="crop-card gradient-box bouncy">
+                <h4><i class="{{ crop.health_icon }}"></i> {{ crop.name }} <small>({{ crop.variety }})</small></h4>
+                <p>Planting: {{ crop.planting_date }} | Expected Harvest: {{ crop.expected_harvest }}</p>
+                <p>Status: <span class="status-badge status-{{ crop.status|lower }}">{{ crop.status }}</span></p>
+                <button class="action-btn-small">View Details</button>
+            </div>
+        {% endfor %}
+        </div>
+        <img src="{{ url_for('static', filename='images/crop_rows_generic.jpg') }}" alt="Crop Rows" class="related-image" style="margin-top:20px; max-width: 400px;">
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Planting Schedule (Placeholder)</h3>
+        <canvas id="plantingScheduleChart"></canvas>
+        <img src="{{ url_for('static', filename='images/planting_schedule_placeholder.png') }}" alt="Planting Schedule Chart Placeholder" class="placeholder-image-info">
+        <p class="placeholder-info">A timeline chart could visualize planting and harvest schedules.</p>
+    </div>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctxPlanting = document.getElementById('plantingScheduleChart');
+    if (ctxPlanting) {
+        new Chart(ctxPlanting, {
+            type: 'bar',
+            data: {
+                labels: ['Tomato (Mar)', 'Corn (Apr)', 'Lettuce (May)'],
+                datasets: [{
+                    label: 'Planting Month', data: [3, 4, 5],
+                    backgroundColor: ['rgba(75, 192, 100, 0.7)', 'rgba(255, 206, 86, 0.7)', 'rgba(54, 162, 235, 0.7)']
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { callback: (v) => ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'][v] } } }, plugins: { legend: { display: false } } }
+        });
+    }
+});
+</script>
+{% endblock %}

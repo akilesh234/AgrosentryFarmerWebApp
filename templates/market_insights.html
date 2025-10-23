@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ data.title }} - Smart Agro App{% endblock %}
+{% block page_title %}{{ data.title }}{% endblock %}
+{% block content %}
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Commodity Prices</h3>
+        <table>
+            <thead><tr><th>Commodity</th><th>Price (₹/kg)</th><th>Trend</th><th>Market</th></tr></thead>
+            <tbody>
+            {% for item in data.commodity_prices %}
+            <tr><td>{{ item.name }}</td><td>{{ item.price_per_kg }}</td><td><span class="trend-icon trend-{{item.trend}}"><i class="fas fa-arrow-{{item.trend}}"></i> {{item.trend|capitalize}}</span></td><td>{{item.market}}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <img src="{{ url_for('static', filename='images/market_trends_bg.jpg') }}" alt="Market Visual" class="related-image" style="max-width:350px; margin-top:15px;">
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Agricultural News Feed</h3>
+        <ul class="news-feed">{% for news in data.news_feed %}<li><i class="fas fa-newspaper"></i> {{ news }}</li>{% endfor %}</ul>
+    </div>
+</section>
+<section class="data-section">
+    <div class="data-card full-width">
+        <h3>Price Trends (Placeholder Chart)</h3>
+        <canvas id="priceTrendChart"></canvas>
+        <img src="{{ url_for('static', filename='images/price_trend_placeholder.png') }}" alt="Price Trend Placeholder" class="placeholder-image-info">
+    </div>
+</section>
+{% endblock %}
+{% block scripts_extra %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctxPrice = document.getElementById('priceTrendChart');
+    if (ctxPrice && {{ data.commodity_prices|tojson|safe }}) {
+        const c = {{ data.commodity_prices|tojson|safe }}.find(i=>i.name==='Tomato');
+        new Chart(ctxPrice, {
+            type: 'line', data: { labels: ['Jan','Feb','Mar','Apr','May','Jun'], datasets: [{label:'Tomato Price (₹/kg)', data:[20,22,25,23,25,c?c.price_per_kg:26], borderColor:'rgba(255,159,64,1)', fill:true}]},
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+});
+</script>
+{% endblock %}
