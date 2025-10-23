@@ -13,7 +13,7 @@ Agrosentry Farmer Web App provides farmers with tools to manage farm records, mo
 - A chatbot interface for conversational interaction (templated UI + backend route).
 - Basic data storage and demonstration features for farm operations.
 
-> Note: This README is written based on the current repository structure (`app.py`, `templates/`, `static/`). If any routes or filenames differ, adjust the commands/paths below accordingly.
+
 
 ---
 
@@ -100,8 +100,8 @@ AgrosentryFarmerWebApp/
 ├─ requirements.txt
 ├─ templates/
 │  ├─ index.html
-│  ├─ chat.html         # chatbot UI (name may vary)
-│  └─ ...               # other templates
+│  ├─ chat.html         
+│  └─ ...               
 ├─ static/
 │  ├─ css/
 │  ├─ js/
